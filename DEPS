@@ -13,7 +13,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling binaryen
   # and whatever else without interference from each other.
-  'binaryen_revision': 'ec93a4af60c08fe35d30922cb94cb85219666341',
+  'binaryen_revision': 'bdf0d351b8d64dcc9378bb1f1974804bd733e6c4',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling emscripten
   # and whatever else without interference from each other.
