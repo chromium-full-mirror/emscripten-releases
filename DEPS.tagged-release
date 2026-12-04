@@ -11,7 +11,7 @@
 # DEPS file from a particular point in time. See src/create_release_candidate.py
 # for more on this.
 #
-# VERSION: 7.0.1
+# VERSION: 7.0.2
 
 
 vars = {
@@ -24,19 +24,19 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling binaryen
   # and whatever else without interference from each other.
-  'binaryen_revision': 'e7a4b90f3c638d57dc5a9bf5b49a9a0342278af4',
+  'binaryen_revision': '33cc6e97e5e5af2e60536f7191d0cea41411917c',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling emscripten
   # and whatever else without interference from each other.
-  'emscripten_revision': 'ac0578743420bcbe9a4f77d0b6599c25f8d43702',
+  'emscripten_revision': 'c2d8bae9271de8ff135df8b0943e10c7c6ef80c0',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling llvm_project
   # and whatever else without interference from each other.
-  'llvm_project_revision': '61c665e40ec9acac38f3163e22c699969ca2ff39',
+  'llvm_project_revision': 'fb48f35ece1e70ab2bdfac1e6273fafabefda2bf',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling v8
   # and whatever else without interference from each other.
-  'v8_revision': '8b413f7c82526374d205434dfc17e88ee8735cf6',
+  'v8_revision': '2e301f8f46191103d42a5fa9e14872f8de20cba3',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling llvm_test_suite
   # and whatever else without interference from each other.
