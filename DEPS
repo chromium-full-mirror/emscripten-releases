@@ -21,7 +21,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling llvm_project
   # and whatever else without interference from each other.
-  'llvm_project_revision': 'e944aa22380ea5ac46e63e2e4ee0d6bdb7adcfae',
+  'llvm_project_revision': 'de4a7960af3838397a93faf534d5002f80d0ebca',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling v8
   # and whatever else without interference from each other.
