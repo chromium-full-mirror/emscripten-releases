@@ -34,26 +34,14 @@ import cloud
 import git_util
 import github_actions
 import proc
-
-RELEASE_DEPS_FILE = 'DEPS.tagged-release'
+from release_util import RELEASE_DEPS_FILE, GetTaggedReleaseVersion
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(script_dir)
 
 
-def get_version(deps_file):
-    with open(deps_file) as f:
-        content = f.read()
-    match = re.search(r"^# VERSION: (.*)$", content, re.MULTILINE)
-    if match:
-        return match.group(1)
-    return None
-
-
 def check():
-    deps_file = os.path.join(root_dir, RELEASE_DEPS_FILE)
-    version = get_version(deps_file)
-    assert version, f'Could not parse version from {deps_file}'
+    version = GetTaggedReleaseVersion()
     print(f'Parsed version {version} from {RELEASE_DEPS_FILE}')
     return 0
 
@@ -94,9 +82,8 @@ def main(argv):
     builds_done = len(builds)
     if builds_done >= 5:
         print('All builds found, triggering release workflow.')
-        version = get_version(deps_file)
-        assert version, f'Could not parse version from {deps_file}'
-        print(f'Found version {version} in {deps_file}')
+        version = GetTaggedReleaseVersion()
+        print(f'Found version {version} in {RELEASE_DEPS_FILE}')
         github_actions.trigger_emsdk_workflow(lto_sha, nonlto_sha, version)
     else:
         print(f'{builds_done} of 5 builds found, not triggering release workflow.')

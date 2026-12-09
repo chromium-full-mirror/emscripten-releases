@@ -44,6 +44,7 @@ import testing
 import work_dirs
 from file_util import Chdir, Mkdir, Remove
 from git_util import GitRevision, RevisionModifiesFile
+from release_util import RELEASE_DEPS_FILE, VerifyAndUpdateReleaseVersion
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
@@ -55,7 +56,6 @@ GCLOUD_DIR = os.path.join(ROOT_DIR, 'third_party', 'gcloud', 'bin')
 EMSDK_PYTHON = sys.executable
 
 EMSCRIPTEN_CONFIG_TEMPLATE = 'emscripten_config'
-RELEASE_DEPS_FILE = 'DEPS.tagged-release'
 
 CLANG_GIT_REPO = 'https://github.com/llvm/llvm-project'
 
@@ -277,17 +277,22 @@ if IsMac():
     flags = fcntl(fd, F_GETFL)
     fcntl(fd, F_SETFL, flags & ~os.O_NONBLOCK)
 
-g_should_release_optimize = None
+g_is_tagged_release = None
+
+
+def IsTaggedRelease():
+    """Return True if this checkout modifies DEPS.tagged-release."""
+    # Avoid shelling out to git (via RevisionModifiesFile) more than once.
+    global g_is_tagged_release
+    if g_is_tagged_release is None:
+        g_is_tagged_release = RevisionModifiesFile(
+            GetSrcDir(RELEASE_DEPS_FILE))
+    return g_is_tagged_release
 
 
 def ShouldReleaseOptimize():
     if options.release_optimize == 'auto':
-        # Avoid shelling out to git (via RevisionModifiesFile) more than once.
-        global g_should_release_optimize
-        if g_should_release_optimize is None:
-            g_should_release_optimize = RevisionModifiesFile(
-                GetSrcDir(RELEASE_DEPS_FILE))
-        return g_should_release_optimize
+        return IsTaggedRelease()
     return options.release_optimize == 'true'
 
 
@@ -502,6 +507,13 @@ def SyncReleaseDeps(_name, _src_dir):
         return
     shutil.copy2(GetSrcDir(RELEASE_DEPS_FILE), GetSrcDir('DEPS'))
     proc.check_call(['gclient', 'sync'], cwd=GetSrcDir())
+    if IsTaggedRelease():
+        # Verify without modifying `emscripten-version.txt` so the synced
+        # `emscripten` git checkout stays clean.
+        VerifyAndUpdateReleaseVersion(
+            GetSrcDir('emscripten', 'emscripten-version.txt'),
+            update=False,
+        )
 
 
 def NoSync(*args):
@@ -1373,6 +1385,13 @@ def EmscriptenLibs(build_dir):
     src_config = os.path.join(SCRIPT_DIR, EMSCRIPTEN_CONFIG_TEMPLATE)
     WriteEmscriptenConfig(src_config, config)
 
+    # Verify and strip "-git" before building system libs so generated headers
+    # (such as emscripten/version.h) match the release version.
+    if IsTaggedRelease():
+        VerifyAndUpdateReleaseVersion(
+            GetInstallDir('emscripten', 'emscripten-version.txt'),
+        )
+
     env = os.environ.copy()
     env['EMSDK_PYTHON'] = EMSDK_PYTHON
     # Use emscripten's embuilder to prebuild the system libraries.
@@ -1392,40 +1411,6 @@ def EmscriptenLibs(build_dir):
     build_dir = GetInstallDir('emscripten', 'cache', 'build')
     if os.path.exists(build_dir):
         shutil.rmtree(build_dir)
-
-    if ShouldReleaseOptimize():
-        # Get the version number from the first line of the git commit at HEAD,
-        # which should be of the form "Version x.y.z RC"
-        # (see create_release_candidate.py).
-        git_msg = proc.check_output(
-            ['git', 'show', '-s', '--format=%s', 'HEAD'],
-            cwd=ROOT_DIR).strip().decode('utf-8')
-        m = re.match(r'Version (\d+\.\d+\.\d+) RC', git_msg)
-        if not m:
-            raise Exception(f'HEAD commit message "{git_msg}" is not of the '
-                            'form "Version x.y.z RC"')
-        version = m.group(1)
-
-        # Check the content of the emscripten/emscripten-version.txt file. It
-        # is of the form "x.y.z-git" and should match the HEAD commit.
-        version_file = GetInstallDir('emscripten', 'emscripten-version.txt')
-        with open(version_file) as f:
-            version_text = f.read().strip()
-
-        expected_version = version + '-git'
-        # If it does not, throw an exception. Keep this check last so that the
-        # emscripten install step can still be run locally in a dirty git
-        # checkout (this step will throw but emscripten will still be installed
-        # and usable).
-        if version_text != expected_version:
-            raise Exception(f'Version mismatch: HEAD commit says {version} '
-                            f'(expecting {expected_version} in file), but '
-                            f'file has {version_text}')
-
-        # Update emscripten/emscripten-version.txt to drop the "-git" suffix.
-        print('Updating %s to %s' % (version_file, version))
-        with open(version_file, 'w') as f:
-            f.write('%s\n' % version)
 
 
 def VerifyMacArtifactsBuildArch(is_cross=False):
