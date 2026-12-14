@@ -17,7 +17,7 @@ vars = {
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling emscripten
   # and whatever else without interference from each other.
-  'emscripten_revision': '42f14074fefce506cfd3927922db1e1d6b967258',
+  'emscripten_revision': '0b3b1440ae28ac362ec2dd81a24b4312c3ccd3bc',
   # Three lines of non-changing comments so that
   # the commit queue can handle CLs rolling llvm_project
   # and whatever else without interference from each other.
