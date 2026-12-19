@@ -25,3 +25,7 @@
 /third_party/ninja/ninja.exe
 /third_party/gcloud/
 /third_party/wasm-files/
+
+# For local development
+.clangd
+.cache/
